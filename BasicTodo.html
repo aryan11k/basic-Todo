@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Todo App</title>
+  </head>
+  <body></body>
+
+  <script>
+    let todos = [];
+    let currentEditingDiv = null;
+
+    const div = createMainDiv();
+    document.body.appendChild(div);
+
+    const div1 = createLeftDiv();
+    div.appendChild(div1);
+
+    const div2 = createRightDiv();
+    div.appendChild(div2);
+
+    const button = createAddButton();
+    div1.appendChild(button);
+
+    const innerDiv = createInnerDiv();
+    div1.appendChild(innerDiv);
+
+    const form = createForm();
+    innerDiv.appendChild(form);
+
+    function saveTodosToLocalStorage() {
+      localStorage.setItem("todos", JSON.stringify(todos));
+    }
+
+    function loadTodosFromLocalStorage() {
+      const stored = localStorage.getItem("todos");
+      if (stored) {
+        todos = JSON.parse(stored);
+        todos.forEach((todo) => renderTodo(todo.title, todo.content, todo.id));
+      }
+    }
+
+    function generateID() {
+  return Date.now().toString();
+}
+
+
+    function renderTodo(title, content, id = generateID()) {
+      const newDiv = document.createElement("div");
+      newDiv.setAttribute("data-id", id);
+      newDiv.style.border = "1px solid black";
+      newDiv.style.marginTop = "10px";
+      newDiv.style.padding = "10px";
+
+      const titleElement = document.createElement("h3");
+      titleElement.textContent = title;
+      newDiv.appendChild(titleElement);
+
+      const contentElement = document.createElement("p");
+      contentElement.textContent = content;
+      newDiv.appendChild(contentElement);
+
+      const edit = document.createElement("div");
+      edit.style.backgroundImage =
+        "url('data:image/jpeg;base64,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')";
+      edit.style.width = "20px";
+      edit.style.height = "20px";
+      edit.style.cursor = "pointer";
+      edit.style.float = "right";
+      edit.style.marginLeft = "10px";
+      edit.style.border = "1px solid black";
+      edit.style.backgroundSize = "cover";
+      edit.style.backgroundPosition = "center";
+      edit.style.backgroundRepeat = "no-repeat";
+
+      edit.onclick = function () {
+        document.getElementById("inputText").value = title;
+        document.getElementById("textContent").value = content;
+        form.style.display = "block";
+        currentEditingDiv = newDiv;
+      };
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "X";
+      deleteButton.style.backgroundColor = "red";
+      deleteButton.style.color = "white";
+      deleteButton.style.border = "none";
+      deleteButton.style.borderRadius = "50%";
+      deleteButton.style.width = "20px";
+      deleteButton.style.height = "20px";
+      deleteButton.style.cursor = "pointer";
+      deleteButton.style.float = "right";
+      deleteButton.style.marginLeft = "10px";
+      deleteButton.style.border = "1px solid black";
+
+      deleteButton.onclick = function () {
+        div2.removeChild(newDiv);
+        todos = todos.filter((todo) => todo.id !== id);
+        saveTodosToLocalStorage();
+        form.style.display = "none";
+        document.getElementById("inputText").value = "";
+        document.getElementById("textContent").value = "";
+        currentEditingDiv = null;
+      };
+
+      newDiv.appendChild(edit);
+      newDiv.appendChild(deleteButton);
+      div2.appendChild(newDiv);
+    }
+
+    function createSubmitButton() {
+      const button = document.createElement("button");
+      button.setAttribute("id", "submitButton");
+      button.textContent = "Submit";
+      button.style.width = "100%";
+      button.style.height = "50px";
+      button.style.backgroundColor = "green";
+      button.style.color = "white";
+      button.style.border = "none";
+      button.style.cursor = "pointer";
+
+      button.onclick = function () {
+        const title = document.getElementById("inputText").value;
+        const content = document.getElementById("textContent").value;
+
+        if (title && content) {
+          if (currentEditingDiv) {
+            const id = currentEditingDiv.getAttribute("data-id");
+            const todoIndex = todos.findIndex((t) => t.id === id);
+            if (todoIndex !== -1) {
+              todos[todoIndex].title = title;
+              todos[todoIndex].content = content;
+              currentEditingDiv.querySelector("h3").textContent = title;
+              currentEditingDiv.querySelector("p").textContent = content;
+              saveTodosToLocalStorage();
+            }
+            currentEditingDiv = null;
+          } else {
+            const id = generateID();
+            renderTodo(title, content, id);
+            todos.push({ id, title, content });
+            saveTodosToLocalStorage();
+          }
+
+          form.style.display = "none";
+          document.getElementById("inputText").value = "";
+          document.getElementById("textContent").value = "";
+        }
+      };
+
+      return button;
+    }
+
+    function inputTextField() {
+      const input = document.createElement("input");
+      input.setAttribute("type", "text");
+      input.setAttribute("id", "inputText");
+      input.setAttribute("placeholder", "Enter title here...");
+      input.style.width = "100%";
+      input.style.boxSizing = "border-box";
+      return input;
+    }
+
+    function textField() {
+      const text = document.createElement("textarea");
+      text.setAttribute("id", "textContent");
+      text.setAttribute("placeholder", "Enter your text here...");
+      text.style.width = "100%";
+      text.style.height = "200px";
+      text.style.boxSizing = "border-box";
+      return text;
+    }
+
+    function createForm() {
+      const formDiv = document.createElement("div");
+      formDiv.setAttribute("id", "formDiv");
+      formDiv.style.display = "none";
+
+      const titleInput = inputTextField();
+      formDiv.appendChild(titleInput);
+
+      const contentInput = textField();
+      formDiv.appendChild(contentInput);
+
+      const submitButton = createSubmitButton();
+      formDiv.appendChild(submitButton);
+
+      return formDiv;
+    }
+
+    function createInnerDiv() {
+      const Div = document.createElement("div");
+      Div.setAttribute("id", "innerDiv");
+      Div.style.marginTop = "10px";
+      Div.style.border = "1px solid black";
+      Div.style.padding = "10px";
+      Div.style.height = "80vh";
+      Div.style.overflowY = "auto";
+      return Div;
+    }
+
+    function createAddButton() {
+      const button = document.createElement("button");
+      button.setAttribute("id", "addButton");
+      button.textContent = "Add";
+      button.style.width = "100%";
+      button.style.height = "50px";
+      button.style.backgroundColor = "green";
+      button.style.color = "white";
+      button.style.border = "none";
+      button.style.cursor = "pointer";
+
+      button.onclick = function () {
+        form.style.display = "block";
+        currentEditingDiv = null;
+      };
+
+      return button;
+    }
+
+    function createRightDiv() {
+      const div = document.createElement("div");
+      div.setAttribute("id", "div2");
+      div.style.flex = "1";
+      div.style.border = "1px solid black";
+      div.style.boxSizing = "border-box";
+      div.style.padding = "10px";
+      div.style.marginLeft = "10px";
+      return div;
+    }
+
+    function createLeftDiv() {
+      const div = document.createElement("div");
+      div.setAttribute("id", "div1");
+      div.style.flex = "1";
+      div.style.border = "1px solid black";
+      div.style.boxSizing = "border-box";
+      div.style.padding = "10px";
+      div.style.marginRight = "10px";
+      return div;
+    }
+
+    function createMainDiv() {
+      const div = document.createElement("div");
+      div.setAttribute("id", "container");
+      div.style.width = "100%";
+      div.style.height = "100vh";
+      div.style.display = "flex";
+      return div;
+    }
+
+    window.onload = function () {
+      loadTodosFromLocalStorage();
+    };
+  </script>
+</html>
